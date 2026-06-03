@@ -1,0 +1,37 @@
+services:
+  server:
+    container_name: code-sync-server
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: runner
+    environment:
+      PORT: ${PORT:-3000}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    networks:
+      - Code-Sync
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    restart: unless-stopped
+
+  client:
+    container_name: code-sync-client
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:3000}
+        VITE_API_KEY: ${VITE_API_KEY}
+        VITE_API_PROVIDER: ${VITE_API_PROVIDER}
+    networks:
+      - Code-Sync
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+networks:
+  Code-Sync:
+    driver: bridge
